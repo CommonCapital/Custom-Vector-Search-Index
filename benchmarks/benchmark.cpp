@@ -50,7 +50,7 @@ private:
 }  // namespace
 
 int main(int argc, char** argv) {
-    const std::size_t count = argc > 1 ? std::strtoul(argv[1], nullptr, 10) : 50000;
+    const std::size_t count = argc > 1 ? std::strtoul(argv[1], nullptr, 10) : 20000;
     const std::size_t dimensions = argc > 2 ? std::strtoul(argv[2], nullptr, 10) : 384;
     constexpr std::size_t query_count = 1000, k = 10;
     if (count < k || dimensions == 0) return 1;
