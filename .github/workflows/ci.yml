@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-latest }
+          - { name: macOS, os: macos-latest }
+          - { name: Windows, os: windows-latest }
+          - { name: Thread sanitizer, os: ubuntu-latest, flags: -DVECINDEX_SANITIZE=thread }
+          - name: Address sanitizer
+            os: ubuntu-latest
+            flags: -DVECINDEX_SANITIZE=address,undefined
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DVECINDEX_WARNINGS_AS_ERRORS=ON "${{ matrix.flags }}"
+        if: matrix.flags
+      - run: cmake -S . -B build -DVECINDEX_WARNINGS_AS_ERRORS=ON
+        if: ${{ !matrix.flags }}
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure
+  mutations:
+    name: Tests detect broken code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/mutations.py
+        env:
+          CXX: clang++
